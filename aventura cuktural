@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Aventura Cultural - Trivia por País</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: sans-serif; background: #f7fafc; margin: 0; padding: 0;}
+    .container { max-width: 920px; margin: 40px auto; padding: 16px;}
+    h1 { text-align: center; margin-bottom: 16px; font-size: 2.1rem;}
+    .banderas-mini {
+      display:flex;justify-content:center;gap:13px;margin-bottom:24px;flex-wrap:wrap;
+    }
+    .banderas-mini span {
+      font-size:2rem;transition:transform 0.13s;cursor:default;
+    }
+    .banderas-mini span:hover {
+      transform:scale(1.18);
+    }
+    .start-menu {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 65vh;
+    }
+    .start-welcome {
+      font-size:1.4rem; margin-bottom:8px; margin-top:0; text-align:center;
+    }
+    .start-btn, .score-btn, .practice-btn {
+      font-size: 1.3rem; font-weight: bold;
+      border: none; border-radius: 12px; padding: 18px 46px; cursor: pointer;
+      box-shadow: 0 6px 24px #0002; transition: background .15s, transform .15s;
+      margin-top: 18px;
+      display: block;
+      width: 250px;
+      max-width: 90vw;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .start-btn {
+      background: #4f46e5; color: #fff;
+    }
+    .start-btn:hover { background: #3730a3; transform:scale(1.04);}
+    .score-btn {
+      background: #ef4444; color: #fff;
+    }
+    .score-btn:hover { background: #b91c1c; transform:scale(1.04);}
+    .practice-btn {
+      background: #10b981; color: #fff;
+    }
+    .practice-btn:hover { background: #047857; transform:scale(1.04);}
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-top: 26px;
+    }
+    @media (max-width: 700px) {
+      .menu-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: #fff; border-radius: 14px; box-shadow: 0 4px 14px #0001;
+      padding: 24px 10px 14px 10px; text-align: center; cursor: pointer;
+      transition: transform 0.15s; border: 2px solid #f3f4f6;
+    }
+    .card:hover { transform: translateY(-6px) scale(1.04); box-shadow: 0 8px 24px #4f46e555; background: #f0f8ff; border-color: #4f46e5;}
+    .flag-img {
+      width: 54px; height: 38px; margin-bottom: 10px; object-fit: cover; border-radius: 6px; box-shadow: 0 2px 6px #0002;
+      display: block; margin-left: auto; margin-right: auto;
+    }
+    .card-title { font-size: 18px; font-weight: bold; color: #444; margin-bottom: 6px;}
+    .card-desc { font-size: 14px; color: #666; margin-bottom: 0;}
+    .volver-btn {
+      margin: 34px auto 0 auto; display: block; background: #1e293b; color: #fff; border: none;
+      border-radius: 8px; padding: 13px 36px; font-size: 1.08rem; cursor: pointer; transition: background .15s;
+      max-width: 220px;
+    }
+    .volver-btn:hover { background: #334155;}
+    .footer { text-align: center; color: #aaa; font-size: 14px; margin-top: 30px;}
+    .trivia-section {
+      display: none; background: #fff; border-radius: 14px; box-shadow: 0 4px 14px #0001;
+      padding: 28px 14px 18px 14px; margin-top: 30px; margin-bottom: 18px; max-width: 700px;
+      margin-left: auto; margin-right: auto; animation: fadeIn 0.3s;
+    }
+    .trivia-section.active { display: block; }
+    .trivia-section h2 { text-align: center;}
+    .question-title { font-weight: bold; margin-bottom: 8px; font-size: 1.1rem;}
+    .options { display: flex; flex-direction: column; gap: 13px; margin: 18px 0;}
+    .option-btn {
+      background: #f8fafc; border: 2px solid #e5e7eb; border-radius: 10px;
+      padding: 12px; font-size: 1rem; cursor: pointer; text-align: left; transition: background .12s, border .12s;
+    }
+    .option-btn:hover { background: #dbeafe; border-color: #4f46e5;}
+    .option-btn.correct { background: #d1fae5; border-color: #10b981; color: #065f46;}
+    .option-btn.incorrect { background: #fee2e2; border-color: #ef4444; color: #991b1b;}
+    .trivia-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;}
+    .timer { font-size: 1.1rem; color: #4f46e5; font-weight: bold;}
+    .score { font-size: 1.1rem; color: #059669;}
+    .back-btn, .restart-btn {
+      margin: 18px auto 0 auto; display: block; background: #4f46e5; color: #fff; border: none;
+      border-radius: 8px; padding: 10px 18px; font-size: 1rem; cursor: pointer; transition: background .15s;
+    }
+    .back-btn:hover, .restart-btn:hover { background: #3730a3;}
+    .feedback { font-size: 1.04rem; font-weight: bold; margin: 10px 0; min-height: 24px;}
+    /* Scoreboard Modal */
+    .modal-bg {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #0005; z-index: 1000; display: flex; align-items: center; justify-content: center;
+    }
+    .modal-content {
+      background: #fff; border-radius: 16px; padding: 30px 22px; max-width: 440px; width: 90vw; box-shadow: 0 8px 40px #0006;
+      text-align: center; position: relative;
+    }
+    .modal-content h2 { margin-top: 0; }
+    .modal-close-btn {
+      position: absolute; right: 18px; top: 12px; background: none; border: none; font-size: 22px; color: #888; cursor: pointer;
+    }
+    .scoreboard-table {
+      width: 100%; margin-top: 12px; margin-bottom:12px;
+      border-collapse: collapse;
+    }
+    .scoreboard-table th, .scoreboard-table td {
+      border-bottom: 1px solid #eee;
+      padding: 6px 2px;
+      font-size: 1rem;
+    }
+    .scoreboard-table th { background: #f3f4f6; }
+    .scoreboard-table td { text-align: center; }
+    .scoreboard-empty { color: #888; margin: 14px 0; }
+    @keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Aventura Cultural 🌍</h1>
+    <div class="banderas-mini">
+      <span title="República Dominicana">🇩🇴</span>
+      <span title="Estados Unidos">🇺🇸</span>
+      <span title="China">🇨🇳</span>
+      <span title="Japón">🇯🇵</span>
+      <span title="Italia">🇮🇹</span>
+      <span title="Colombia">🇨🇴</span>
+      <span title="Nicaragua">🇳🇮</span>
+      <span title="México">🇲🇽</span>
+      <span title="Puerto Rico">🇵🇷</span>
+      <span title="Perú">🇵🇪</span>
+    </div>
+    <div class="start-menu" id="startMenu">
+      <div class="start-welcome" style="margin-bottom:4px;">¡Bienvenido! Pon a prueba tus conocimientos sobre países del mundo.</div>
+      <button class="start-btn" onclick="showMenu()">EMPEZAR AVENTURA</button>
+      <button class="score-btn" onclick="showScoreboard()">PUNTUACIÓN</button>
+      <button class="practice-btn" onclick="startPractice()">PRÁCTICA</button>
+    </div>
+    <div id="menuContainer" style="display:none;">
+      <div class="menu-grid" id="menu"></div>
+      <button class="volver-btn" onclick="volverInicio()">Regresar</button>
+    </div>
+    <div id="triviaPanel"></div>
+    <div class="footer">Hecho con ❤️ para tu proyecto cultural</div>
+    <div id="scoreboardModal" style="display:none;"></div>
+  </div>
+  <script>
+    // --------- PREGUNTAS (countries) ---------
+    const countries = [
+      {
+        name: "República Dominicana", flag: "🇩🇴", desc: "Descubre cultura y tradiciones.",
+        questions: [
+          {q:"¿Cuál es la capital de República Dominicana?", opts:["Santo Domingo","Santiago","La Romana","Punta Cana"], a:0},
+          {q:"¿En qué mar está situada República Dominicana?", opts:["Mar Caribe","Océano Pacífico","Mar Mediterráneo","Mar Rojo"], a:0},
+          {q:"¿Cuál es el baile nacional?", opts:["Merengue","Bachata","Salsa","Reggaetón"], a:0},
+          {q:"¿Qué moneda se usa?", opts:["Peso dominicano","Dólar estadounidense","Euro","Real"], a:0},
+          {q:"¿Cuál es el plato típico conocido como 'La Bandera'?", opts:["Arroz, habichuelas y carne","Mangú","Sancocho","Mofongo"], a:0},
+          {q:"¿Quién fue Juan Pablo Duarte?", opts:["Padre de la patria","Presidente actual","Poeta","Músico famoso"], a:0},
+          {q:"¿Cuál es el principal destino turístico de playa?", opts:["Punta Cana","Barahona","San Pedro","Cotui"], a:0},
+          {q:"¿Qué instrumento es fundamental en el merengue?", opts:["Acordeón","Guitarra","Piano","Violín"], a:0},
+          {q:"¿Con qué país comparte isla República Dominicana?", opts:["Haití","Puerto Rico","Jamaica","Cuba"], a:0},
+          {q:"¿Cuándo se celebra el Día de la Independencia?", opts:["27 de febrero","24 de septiembre","16 de agosto","31 de diciembre"], a:0}
+        ]
+      },
+      {
+        name: "Estados Unidos", flag: "🇺🇸", desc: "De los grandes parques a las ciudades.",
+        questions: [
+          {q:"¿Cuál es la capital de Estados Unidos?", opts:["Nueva York","Washington D.C.","Miami","Los Ángeles"], a:1},
+          {q:"¿En qué año se firmó la Declaración de Independencia?", opts:["1492","1776","1812","1865"], a:1},
+          {q:"¿Qué monumento es símbolo de Nueva York?", opts:["Estatua de la Libertad","Torre Eiffel","Cristo Redentor","Big Ben"], a:0},
+          {q:"¿Cuál es el deporte más popular profesionalmente?", opts:["Fútbol Americano","Béisbol","Baloncesto","Fútbol"], a:0},
+          {q:"¿Cuál es el río más largo?", opts:["Misisipi","Missouri","Colorado","Hudson"], a:1},
+          {q:"¿Qué ciudad es famosa por Hollywood?", opts:["Los Ángeles","Chicago","Miami","San Francisco"], a:0},
+          {q:"¿Quién fue el primer presidente?", opts:["George Washington","Abraham Lincoln","Thomas Jefferson","John Adams"], a:0},
+          {q:"¿En qué ciudad está la Casa Blanca?", opts:["Washington D.C.","Nueva York","Filadelfia","Boston"], a:0},
+          {q:"¿Qué estado es apodado 'El Estado Dorado'?", opts:["California","Texas","Florida","Nevada"], a:0},
+          {q:"¿Qué parque nacional es el más antiguo?", opts:["Yellowstone","Yosemite","Glacier","Grand Canyon"], a:0}
+        ]
+      },
+      {
+        name: "China", flag: "🇨🇳", desc: "Historia milenaria y maravillas.",
+        questions: [
+          {q:"¿Cuál es la capital de China?", opts:["Shanghái","Pekín","Cantón","Shenzhen"], a:1},
+          {q:"¿Qué muralla es Patrimonio de la Humanidad?", opts:["La Gran Muralla","Muralla de Xian","Muralla de Nankín","Muralla de Hangzhou"], a:0},
+          {q:"¿Qué animal es símbolo de China?", opts:["Panda","León","Águila","Tigre"], a:0},
+          {q:"¿Qué filosofía fundó Confucio?", opts:["Confucianismo","Budismo","Islamismo","Shintoísmo"], a:0},
+          {q:"¿Cuál es el plato típico de la cocina cantonesa?", opts:["Dim Sum","Sushi","Tacos","Pizza"], a:0},
+          {q:"¿Qué color simboliza la suerte?", opts:["Rojo","Negro","Azul","Verde"], a:0},
+          {q:"¿Qué festival celebra el Año Nuevo lunar?", opts:["Festival de Primavera","Festival de Medio Otoño","Hanami","Oktoberfest"], a:0},
+          {q:"¿Cuál es el río más largo de China?", opts:["Yangtsé","Amarillo","Mekong","Ganges"], a:0},
+          {q:"¿Qué ciudad es conocida por los guerreros de terracota?", opts:["Xi'an","Pekín","Shanghái","Chengdu"], a:0},
+          {q:"¿Qué invento es originario de China?", opts:["Brújula","Telescopio","Avión","Teléfono"], a:0}
+        ]
+      },
+      {
+        name: "Japón", flag: "🇯🇵", desc: "Samuráis, sushi y tecnología.",
+        questions: [
+          {q:"¿Cuál es la capital de Japón?", opts:["Kioto","Tokio","Osaka","Nara"], a:1},
+          {q:"¿Cuál es la flor símbolo nacional?", opts:["Cerezo (Sakura)","Rosa","Girasol","Orquídea"], a:0},
+          {q:"¿Cuál es el plato nacional?", opts:["Sushi","Tacos","Pizza","Hamburguesa"], a:0},
+          {q:"¿Cómo se llama el tren bala japonés?", opts:["Shinkansen","TGV","AVE","Maglev"], a:0},
+          {q:"¿Qué isla es la más grande?", opts:["Hokkaido","Honshu","Shikoku","Kyushu"], a:1},
+          {q:"¿Qué arte marcial se originó en Japón?", opts:["Judo","Taekwondo","Boxeo","Capoeira"], a:0},
+          {q:"¿Qué festividad celebra la floración de los cerezos?", opts:["Hanami","Navidad","Día de Muertos","Año Nuevo Chino"], a:0},
+          {q:"¿Cuál es la moneda oficial?", opts:["Yen","Won","Renminbi","Dólar"], a:0},
+          {q:"¿Qué empresa japonesa creó Mario Bros?", opts:["Nintendo","Sony","Sega","Capcom"], a:0},
+          {q:"¿Cuál es la montaña más alta?", opts:["Monte Fuji","Monte Everest","Monte Aso","Monte Rokko"], a:0}
+        ]
+      },
+      {
+        name: "Italia", flag: "🇮🇹", desc: "Arte, pizza y paisajes.",
+        questions: [
+          {q:"¿Cuál es la capital de Italia?", opts:["Milán","Venecia","Roma","Florencia"], a:2},
+          {q:"¿Cómo se llama la torre inclinada famosa?", opts:["Pisa","Coliseo","San Marcos","Pavía"], a:0},
+          {q:"¿Qué plato es tradicional y mundialmente famoso?", opts:["Pizza","Paella","Sushi","Hamburguesa"], a:0},
+          {q:"¿Qué ciudad es conocida por sus canales?", opts:["Venecia","Roma","Nápoles","Turín"], a:0},
+          {q:"¿Qué volcán destruyó Pompeya?", opts:["Vesubio","Etna","Stromboli","Fuji"], a:0},
+          {q:"¿Cuál es la lengua oficial?", opts:["Italiano","Español","Francés","Latín"], a:0},
+          {q:"¿Qué pintura famosa está en Florencia?", opts:["David de Miguel Ángel","La última cena","Mona Lisa","La noche estrellada"], a:0},
+          {q:"¿Qué país pequeño está dentro de Roma?", opts:["Vaticano","San Marino","Mónaco","Andorra"], a:0},
+          {q:"¿Cuál es la moneda oficial?", opts:["Euro","Lira","Peso","Dólar"], a:0},
+          {q:"¿Qué mar baña la costa oriental?", opts:["Adriático","Báltico","Caribe","Rojo"], a:0}
+        ]
+      },
+      {
+        name: "Colombia", flag: "🇨🇴", desc: "Café, flores y alegría.",
+        questions: [
+          {q:"¿Cuál es la capital de Colombia?", opts:["Medellín","Bogotá","Cali","Cartagena"], a:1},
+          {q:"¿Cuál es el producto de exportación más famoso?", opts:["Café","Petróleo","Oro","Banano"], a:0},
+          {q:"¿Qué océano baña la costa occidental?", opts:["Pacífico","Atlántico","Índico","Ártico"], a:0},
+          {q:"¿Cuál es el baile típico nacional?", opts:["Cumbia","Samba","Tango","Bachata"], a:0},
+          {q:"¿Qué escritor colombiano ganó el Nobel?", opts:["Gabriel García Márquez","Pablo Neruda","Julio Cortázar","Mario Vargas Llosa"], a:0},
+          {q:"¿Qué cordillera cruza el país?", opts:["Andes","Alpes","Pirineos","Himalaya"], a:0},
+          {q:"¿Qué ciudad es famosa por la Feria de las Flores?", opts:["Medellín","Bogotá","Cali","Barranquilla"], a:0},
+          {q:"¿Cuál es el carnaval más importante?", opts:["Carnaval de Barranquilla","Carnaval de Oruro","Carnaval de Río","Carnaval de Venecia"], a:0},
+          {q:"¿Qué región es conocida por sus esmeraldas?", opts:["Boyacá","Antioquia","Valle","Amazonas"], a:0},
+          {q:"¿Cuál es la moneda oficial?", opts:["Peso colombiano","Dólar","Euro","Peso mexicano"], a:0}
+        ]
+      },
+      {
+        name: "Nicaragua", flag: "🇳🇮", desc: "Volcanes y lagos impresionantes.",
+        questions: [
+          {q:"¿Cuál es la capital de Nicaragua?", opts:["León","Granada","Managua","Masaya"], a:2},
+          {q:"¿Cuál es el lago más grande?", opts:["Lago Cocibolca","Lago de Managua","Lago Xolotlán","Lago de Apanás"], a:0},
+          {q:"¿Qué volcán activo está cerca de Managua?", opts:["Masaya","Momotombo","San Cristóbal","Concepción"], a:0},
+          {q:"¿Qué plato típico está hecho de maíz y cerdo?", opts:["Nacatamal","Gallo pinto","Vigorón","Tamal"], a:0},
+          {q:"¿Qué poeta es considerado el más famoso?", opts:["Rubén Darío","Pablo Antonio Cuadra","Gioconda Belli","Claribel Alegría"], a:0},
+          {q:"¿En qué año se independizó Nicaragua?", opts:["1821","1492","1856","1912"], a:0},
+          {q:"¿Cómo se llama la isla más grande del Lago Cocibolca?", opts:["Ometepe","Solentiname","Zapatera","Corn Island"], a:0},
+          {q:"¿Qué ciudad colonial es famosa por su arquitectura?", opts:["Granada","León","Estelí","Chinandega"], a:0},
+          {q:"¿Cuál es la moneda oficial?", opts:["Córdoba","Peso","Dólar","Quetzal"], a:0},
+          {q:"¿Qué costa tiene salida al Caribe?", opts:["Costa Atlántica","Costa Norte","Costa Sur","Costa Este"], a:0}
+        ]
+      },
+      {
+        name: "México", flag: "🇲🇽", desc: "Sabores, música y colores.",
+        questions: [
+          {q:"¿Cuál es la capital de México?", opts:["Guadalajara","Ciudad de México","Monterrey","Cancún"], a:1},
+          {q:"¿Qué civilización construyó Teotihuacán?", opts:["Teotihuacanos","Mayas","Toltecas","Olmecas"], a:0},
+          {q:"¿Qué plato tradicional se hace con maíz y carne?", opts:["Tamales","Tacos","Pozole","Enchiladas"], a:2},
+          {q:"¿Cuál es el símbolo nacional en la bandera?", opts:["Águila devorando serpiente","Jaguar","Cactus","Sol"], a:0},
+          {q:"¿Qué fiesta se celebra el 2 de noviembre?", opts:["Día de Muertos","Navidad","Año Nuevo","Día de la Bandera"], a:0},
+          {q:"¿Qué desierto es el más grande?", opts:["Desierto de Sonora","Desierto de Atacama","Chihuahua","Tabernas"], a:0},
+          {q:"¿Qué cantante es conocido como 'El Sol de México'?", opts:["Luis Miguel","Vicente Fernández","Juan Gabriel","Pedro Infante"], a:0},
+          {q:"¿Qué ciudad es famosa por los mariachis?", opts:["Guadalajara","Puebla","Oaxaca","Tijuana"], a:0},
+          {q:"¿Cuál es la moneda oficial?", opts:["Peso mexicano","Dólar","Quetzal","Real"], a:0},
+          {q:"¿En qué año se celebró la independencia?", opts:["1810","1821","1910","1519"], a:0}
+        ]
+      },
+      {
+        name: "Puerto Rico", flag: "🇵🇷", desc: "Ritmos caribeños y playas.",
+        questions: [
+          {q:"¿Cuál es la capital de Puerto Rico?", opts:["Ponce","San Juan","Mayagüez","Arecibo"], a:1},
+          {q:"¿Cuál es el género musical originario?", opts:["Reggaetón","Salsa","Merengue","Cumbia"], a:0},
+          {q:"¿Qué animal es símbolo de la isla?", opts:["Coquí","Iguana","Flamenco","Jíbaro"], a:0},
+          {q:"¿Cuál es el plato típico de arroz y gandules?", opts:["Arroz con gandules","Mofongo","Tostones","Pastelón"], a:0},
+          {q:"¿Qué famoso castillo está en San Juan?", opts:["El Morro","Castillo San Cristóbal","Castillo de Chapultepec","Alcázar de Colón"], a:0},
+          {q:"¿Cuál es la moneda oficial?", opts:["Dólar estadounidense","Peso","Euro","Colón"], a:0},
+          {q:"¿Qué poeta escribió 'En mi viejo San Juan'?", opts:["Noel Estrada","Julia de Burgos","Luis Palés Matos","Juan Antonio Corretjer"], a:0},
+          {q:"¿Qué bosque tropical está en la isla?", opts:["El Yunque","Amazónico","Monteverde","Sierra Nevada"], a:0},
+          {q:"¿Cuál es la bebida tradicional hecha de coco y ron?", opts:["Piña colada","Mojito","Daiquiri","Caipiriña"], a:0},
+          {q:"¿Cuál es el festival más popular de máscaras?", opts:["Carnaval de Ponce","Festival de Barranquitas","Carnaval Vegano","Festival de la Calle San Sebastián"], a:0}
+        ]
+      },
+      {
+        name: "Perú", flag: "🇵🇪", desc: "Machu Picchu y gastronomía.",
+        questions: [
+          {q:"¿Cuál es la capital de Perú?", opts:["Cusco","Arequipa","Lima","Trujillo"], a:2},
+          {q:"¿Cómo se llama la ciudad inca considerada maravilla del mundo?", opts:["Machu Picchu","Ollantaytambo","Nazca","Chan Chan"], a:0},
+          {q:"¿Qué lago comparten Perú y Bolivia?", opts:["Titicaca","Maracaibo","Poopó","Xolotlán"], a:0},
+          {q:"¿Cuál es el plato típico con pescado crudo marinado?", opts:["Ceviche","Tiradito","Lomo saltado","Anticuchos"], a:0},
+          {q:"¿Qué río atraviesa la selva peruana?", opts:["Amazonas","Nilo","Yangtsé","Danubio"], a:0},
+          {q:"¿Qué baile típico es Patrimonio Cultural Inmaterial?", opts:["Marinera","Samba","Tango","Cumbia"], a:0},
+          {q:"¿En qué año se independizó Perú?", opts:["1821","1492","1810","1911"], a:0},
+          {q:"¿Qué animal es sagrado para los incas?", opts:["Llama","Oso","Jaguar","Cóndor"], a:0},
+          {q:"¿Qué ciudad es conocida como la 'Ciudad Blanca'?", opts:["Arequipa","Lima","Puno","Trujillo"], a:0},
+          {q:"¿Cuál es la moneda oficial?", opts:["Sol","Peso","Dólar","Euro"], a:0}
+        ]
+      }
+    ];
+
+    const menuContainer = document.getElementById('menuContainer');
+    const menuDiv = document.getElementById('menu');
+    const triviaPanel = document.getElementById('triviaPanel');
+    const startMenuDiv = document.getElementById('startMenu');
+    const scoreboardModal = document.getElementById('scoreboardModal');
+
+    function showMenu() {
+      startMenuDiv.style.display = "none";
+      menuContainer.style.display = "block";
+      menuDiv.style.display = "grid";
+      triviaPanel.style.display = "none";
+      closeScoreboard();
+    }
+
+    function volverInicio() {
+      menuContainer.style.display = "none";
+      startMenuDiv.style.display = "flex";
+      triviaPanel.style.display = "none";
+    }
+
+    function renderCountryCards() {
+      menuDiv.innerHTML = "";
+      countries.forEach((pais, idx) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `<span class="flag-img" style="font-size:48px;display:block;margin-bottom:12px;">${pais.flag}</span>
+          <div class="card-title">${pais.name}</div>
+          <div class="card-desc">${pais.desc}</div>`;
+        card.onclick = () => startTrivia(idx);
+        menuDiv.appendChild(card);
+      });
+    }
+    renderCountryCards();
+
+    let triviaState = {};
+    let timerInterval = null;
+
+    function showScoreboard() {
+      alert("¡Puntaje y marcador próximamente!"); // Puedes implementar esto si quieres más adelante
+    }
+
+    function closeScoreboard() {
+      scoreboardModal.style.display = "none";
+    }
+
+    function startTrivia(idx) {
+      triviaState = {
+        country: countries[idx],
+        qlist: shuffle([...countries[idx].questions]),
+        current: 0,
+        score: 0,
+        finished: false,
+        timer: 15,
+        practice: false
+      };
+      showTriviaQuestion();
+      menuContainer.style.display = "none";
+      triviaPanel.style.display = "block";
+      closeScoreboard();
+    }
+
+    // ---- PRÁCTICA ----
+    function startPractice() {
+      let allQuestions = [];
+      countries.forEach(c => {
+        allQuestions = allQuestions.concat(c.questions.map(q=>({
+          ...q,
+          country: c.name,
+          flag: c.flag
+        })));
+      });
+      triviaState = {
+        country: { name: "Todos los países", flag: "🌐" },
+        qlist: shuffle(allQuestions),
+        current: 0,
+        score: 0,
+        finished: false,
+        timer: 15,
+        practice: true
+      };
+      showPracticeQuestion();
+      menuContainer.style.display = "none";
+      triviaPanel.style.display = "block";
+    }
+    function showPracticeQuestion() {
+      clearInterval(timerInterval);
+      const st = triviaState;
+      if (st.current >= st.qlist.length) {
+        triviaPanel.innerHTML = `<div class="trivia-section active">
+          <h2>¡Práctica completada!</h2>
+          <div style="font-size:1.2rem;margin:14px 0;">Tu puntaje: <b>${triviaState.score} / ${triviaState.qlist.length}</b></div>
+          <button class="restart-btn" onclick="startPractice()">Volver a practicar 🔄</button>
+          <button class="back-btn" onclick="backToMenu()">Volver al menú</button>
+        </div>`;
+        return;
+      }
+      const q = st.qlist[st.current];
+      let html = `<div class="trivia-section active" id="triv-sec">
+        <div class="trivia-meta">
+          <span>${q.flag} ${q.country}</span>
+          <span class="score">Puntaje: ${st.score}</span>
+          <span class="timer" id="timer">Tiempo: 15s</span>
+        </div>
+        <div class="question-title">Pregunta ${st.current+1} de ${st.qlist.length}:</div>
+        <div>${q.q}</div>
+        <div class="options">`;
+      q.opts.forEach((op, i) => {
+        html += `<button class="option-btn" onclick="selectPracticeOption(${i})">${op}</button>`;
+      });
+      html += `</div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+      <button class="back-btn" onclick="backToMenu()">Volver al menú</button>`;
+      triviaPanel.innerHTML = html;
+      st.timer = 15;
+      document.getElementById('timer').textContent = "Tiempo: 15s";
+      timerInterval = setInterval(() => {
+        st.timer--;
+        document.getElementById('timer').textContent = "Tiempo: " + st.timer + "s";
+        if (st.timer <= 0) {
+          clearInterval(timerInterval);
+          showPracticeFeedback(false,true);
+        }
+      }, 1000);
+    }
+    function selectPracticeOption(idx) {
+      clearInterval(timerInterval);
+      const st = triviaState;
+      const q = st.qlist[st.current];
+      const isCorrect = idx === q.a;
+      if(isCorrect) st.score++;
+      showPracticeFeedback(isCorrect, false, idx);
+    }
+    function showPracticeFeedback(isCorrect, isTimeout, clickedIdx) {
+      const st = triviaState;
+      const q = st.qlist[st.current];
+      const optsBtns = Array.from(document.querySelectorAll('.option-btn'));
+      optsBtns.forEach((btn, i) => {
+        btn.disabled = true;
+        if(i === q.a) btn.classList.add('correct');
+        else if(clickedIdx !== undefined && i === clickedIdx && !isCorrect) btn.classList.add('incorrect');
+      });
+      const fb = document.getElementById('feedback');
+      if(isTimeout) {
+        fb.innerHTML = "⏰ ¡Tiempo agotado! La respuesta correcta era: <b>" + q.opts[q.a] + "</b>";
+      } else if(isCorrect) {
+        fb.innerHTML = "✅ ¡Correcto!";
+      } else {
+        fb.innerHTML = "❌ Incorrecto. La respuesta correcta era: <b>" + q.opts[q.a] + "</b>";
+      }
+      setTimeout(()=> {
+        triviaState.current++;
+        showPracticeQuestion();
+      }, 1800);
+    }
+    // ---- END PRÁCTICA ----
+
+    function showTriviaQuestion() {
+      clearInterval(timerInterval);
+      const st = triviaState;
+      if (st.current >= st.qlist.length) {
+        showTriviaResult();
+        return;
+      }
+      const q = st.qlist[st.current];
+      let html = `<div class="trivia-section active" id="triv-sec">
+        <div class="trivia-meta">
+          <span>${st.country.flag} ${st.country.name}</span>
+          <span class="score">Puntaje: ${st.score}</span>
+          <span class="timer" id="timer">Tiempo: 15s</span>
+        </div>
+        <div class="question-title">Pregunta ${st.current+1} de ${st.qlist.length}:</div>
+        <div>${q.q}</div>
+        <div class="options">`;
+      q.opts.forEach((op, i) => {
+        html += `<button class="option-btn" onclick="selectOption(${i})">${op}</button>`;
+      });
+      html += `</div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+      <button class="back-btn" onclick="backToMenu()">Volver al menú</button>`;
+      triviaPanel.innerHTML = html;
+      st.timer = 15;
+      document.getElementById('timer').textContent = "Tiempo: 15s";
+      timerInterval = setInterval(() => {
+        st.timer--;
+        document.getElementById('timer').textContent = "Tiempo: " + st.timer + "s";
+        if (st.timer <= 0) {
+          clearInterval(timerInterval);
+          showFeedback(false,true);
+        }
+      }, 1000);
+    }
+
+    function selectOption(idx) {
+      clearInterval(timerInterval);
+      const st = triviaState;
+      const q = st.qlist[st.current];
+      const isCorrect = idx === q.a;
+      if(isCorrect) st.score++;
+      showFeedback(isCorrect, false, idx);
+    }
+
+    function showFeedback(isCorrect, isTimeout, clickedIdx) {
+      const st = triviaState;
+      const q = st.qlist[st.current];
+      const optsBtns = Array.from(document.querySelectorAll('.option-btn'));
+      optsBtns.forEach((btn, i) => {
+        btn.disabled = true;
+        if(i === q.a) btn.classList.add('correct');
+        else if(clickedIdx !== undefined && i === clickedIdx && !isCorrect) btn.classList.add('incorrect');
+      });
+      const fb = document.getElementById('feedback');
+      if(isTimeout) {
+        fb.innerHTML = "⏰ ¡Tiempo agotado! La respuesta correcta era: <b>" + q.opts[q.a] + "</b>";
+      } else if(isCorrect) {
+        fb.innerHTML = "✅ ¡Correcto!";
+      } else {
+        fb.innerHTML = "❌ Incorrecto. La respuesta correcta era: <b>" + q.opts[q.a] + "</b>";
+      }
+      setTimeout(()=> {
+        triviaState.current++;
+        showTriviaQuestion();
+      }, 1800);
+    }
+
+    function showTriviaResult() {
+      triviaPanel.innerHTML = `<div class="trivia-section active">
+        <h2>¡Trivia completada!</h2>
+        <div style="font-size:1.2rem;margin:14px 0;">Tu puntaje: <b>${triviaState.score} / ${triviaState.qlist.length}</b></div>
+        <button class="restart-btn" onclick="startTrivia(countries.findIndex(c=>c.name==='${triviaState.country.name}'))">Volver a jugar ${triviaState.country.flag}</button>
+        <button class="back-btn" onclick="backToMenu()">Volver al menú</button>
+      </div>`;
+    }
+
+    function backToMenu() {
+      clearInterval(timerInterval);
+      triviaPanel.style.display = "none";
+      menuContainer.style.display = "block";
+      menuDiv.style.display = "grid";
+    }
+
+    function shuffle(arr) {
+      for(let i=arr.length-1; i>0; i--){
+        let j = Math.floor(Math.random()*(i+1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+  </script>
+</body>
+</html>
